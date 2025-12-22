@@ -12,23 +12,23 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class AudioToTextService {
 
-    private final OpenAiAudioTranscriptionModel audioTranscriptionModel;
+  private final OpenAiAudioTranscriptionModel audioTranscriptionModel;
 
-    public AudioToTextService(OpenAiAudioTranscriptionModel audioTranscriptionModel) {
-        this.audioTranscriptionModel = audioTranscriptionModel;
-    }
+  public AudioToTextService(OpenAiAudioTranscriptionModel audioTranscriptionModel) {
+    this.audioTranscriptionModel = audioTranscriptionModel;
+  }
 
+  public String transcribeAudio(MultipartFile audioFile) {
 
-    public String transcribeAudio(MultipartFile audioFile) {
+    Resource audioResource = audioFile.getResource();
+    OpenAiAudioTranscriptionOptions options =
+        OpenAiAudioTranscriptionOptions.builder()
+            .model("whisper-1")
+            .responseFormat(OpenAiAudioApi.TranscriptResponseFormat.TEXT)
+            .temperature(0.0f)
+            .build();
 
-        Resource audioResource = audioFile.getResource();
-        OpenAiAudioTranscriptionOptions options = OpenAiAudioTranscriptionOptions.builder()
-                .model("whisper-1")
-                .responseFormat(OpenAiAudioApi.TranscriptResponseFormat.TEXT)
-                .temperature(0.0f)
-                .build();
-
-        //AudioTranscriptionPrompt prompt = new AudioTranscriptionPrompt(audioResource, options);
-        return  audioTranscriptionModel.transcribe(audioResource, options);
-    }
+    AudioTranscriptionPrompt prompt = new AudioTranscriptionPrompt(audioResource, options);
+    return audioTranscriptionModel.call(prompt).getResult().getOutput();
+  }
 }

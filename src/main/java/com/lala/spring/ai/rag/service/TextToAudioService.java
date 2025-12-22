@@ -1,12 +1,12 @@
 package com.lala.spring.ai.rag.service;
 
-import org.springframework.ai.audio.tts.TextToSpeechPrompt;
-import org.springframework.ai.audio.tts.TextToSpeechResponse;
+
 import org.springframework.ai.openai.OpenAiAudioSpeechModel;
 import org.springframework.ai.openai.OpenAiAudioSpeechOptions;
 import org.springframework.ai.openai.api.OpenAiAudioApi;
+import org.springframework.ai.openai.audio.speech.SpeechPrompt;
+import org.springframework.ai.openai.audio.speech.SpeechResponse;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestParam;
 
 @Service
 public class TextToAudioService {
@@ -20,7 +20,7 @@ public class TextToAudioService {
 
         OpenAiAudioApi.SpeechRequest.Voice voiceEnum = parseVoice(voice);
         OpenAiAudioApi.SpeechRequest.AudioResponseFormat formatEnum = parseFormat(format);
-        double speedVal = (speed != null && speed > 0) ? speed : 1.0;
+        double speedVal = (speed != null && speed > 0) ? speed : 1.0f;
 
         OpenAiAudioSpeechOptions speechOptions =
                 OpenAiAudioSpeechOptions
@@ -28,11 +28,11 @@ public class TextToAudioService {
                         .model("tts-1")
                         .voice(voiceEnum)
                         .responseFormat(formatEnum)
-                        .speed(speedVal)
+                        .speed((float)speedVal)
                         .build();
 
-        TextToSpeechPrompt speechPrompt = new TextToSpeechPrompt(message,speechOptions);
-        TextToSpeechResponse response = speechModel.call(speechPrompt);
+        SpeechPrompt speechPrompt = new SpeechPrompt(message,speechOptions);
+        SpeechResponse response = speechModel.call(speechPrompt);
         return  response.getResult().getOutput();
     }
 
